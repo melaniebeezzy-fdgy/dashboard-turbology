@@ -673,7 +673,7 @@ window.setCountry=function(cc){
 // ---------- Vista Global (comparativo 3 países) ----------
 var _gCharts={};
 function _gDestroy(id){ if(_gCharts[id]){try{_gCharts[id].destroy();}catch(e){} delete _gCharts[id];} }
-var GCOL={CO:'#153D64',MX:'#0F9ED5',PE:'#96607D'}, GNAME={CO:'Colombia',MX:'México',PE:'Perú'}, GTOP=false;
+var GCOL={CO:'#141e57',MX:'#df99b9',PE:'#e8d2ae'}, GNAME={CO:'Colombia',MX:'México',PE:'Perú'}, GTOP=false;
 var G_OK='#1e8e5a', G_BAD='#c0392b';
 function _gLastIdx(data){ for(var i=data.length-1;i>=0;i--){ if(data[i]!=null) return i; } return -1; }
 function _gPareto(cc){ var dd=ALLDATA[cc]&&ALLDATA[cc].D, byB={}; (dd?dd.stores:[]).forEach(function(s){var b=brKey(s.b); if(!b)return; byB[b]=(byB[b]||0)+(s.g||0);});
