@@ -681,6 +681,18 @@ function _rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h
 var _gEndLbl={ id:'gEndLbl', afterDatasetsDraw:function(chart){ try{
   var o=chart.options.plugins&&chart.options.plugins.gEndLbl; if(!o)return; var unit=o.unit||'';
   var ctx=chart.ctx, area=chart.chartArea, items=[];
+  // Crecimiento MoM sobre la última barra de cada serie de órdenes
+  chart.data.datasets.forEach(function(ds,di){ if(ds.type!=='bar'||!ds._growth)return;
+    var meta=chart.getDatasetMeta(di); if(!meta||meta.hidden)return;
+    var li=-1; for(var j=ds.data.length-1;j>=0;j--){ if(ds.data[j]!=null){li=j;break;} }
+    if(li<1)return; var prev=ds.data[li-1], cur=ds.data[li]; if(prev==null||prev===0)return;
+    var pel=meta.data[li]; if(!pel)return; var g=100*(cur-prev)/prev;
+    var txt=(g>=0?'▲':'▼')+Math.abs(g).toFixed(0)+'%', col=g>=0?G_OK:G_BAD;
+    ctx.save(); ctx.font='700 10px Poppins, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    var w=ctx.measureText(txt).width, ty=Math.max(area.top+13, pel.y-3);
+    ctx.fillStyle='rgba(255,255,255,.85)'; _rr(ctx, pel.x-w/2-3, ty-13, w+6, 14, 3); ctx.fill();
+    ctx.fillStyle=col; ctx.fillText(txt, pel.x, ty); ctx.restore();
+  });
   chart.data.datasets.forEach(function(ds,di){ if(ds.noLabel||ds.type==='bar')return;
     var meta=chart.getDatasetMeta(di); if(!meta||meta.hidden)return;
     var li=-1; for(var i=ds.data.length-1;i>=0;i--){ if(ds.data[i]!=null){li=i;break;} }
@@ -765,7 +777,7 @@ function renderGlobalCovSales(keys,labels,covDs){
     }).catch(function(){return {cc:cc,m:{}};});
   })).then(function(res){
     var byCc={}; res.forEach(function(x){byCc[x.cc]=x.m;});
-    var barDs=CCS.map(function(cc){ return {type:'bar',label:'Órd '+GNAME[cc],data:keys.map(function(k){return byCc[cc][k]!=null?byCc[cc][k]:null;}),backgroundColor:GCOL[cc]+'33',borderColor:GCOL[cc],yAxisID:'y1',order:10,noLabel:true}; });
+    var barDs=CCS.map(function(cc){ return {type:'bar',label:'Órd '+GNAME[cc],data:keys.map(function(k){return byCc[cc][k]!=null?byCc[cc][k]:null;}),backgroundColor:GCOL[cc]+'33',borderColor:GCOL[cc],yAxisID:'y1',order:10,noLabel:true,_growth:true}; });
     gLine('chGCov',labels,covDs.concat(barDs),{unit:'%',y:{min:50,max:100,ticks:{callback:function(v){return v+'%';},font:{size:10}}},y1:{beginAtZero:true,ticks:{font:{size:9},callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v;}}}});
   });
 }
