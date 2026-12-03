@@ -681,18 +681,25 @@ function _rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h
 var _gEndLbl={ id:'gEndLbl', afterDatasetsDraw:function(chart){ try{
   var o=chart.options.plugins&&chart.options.plugins.gEndLbl; if(!o)return; var unit=o.unit||'';
   var ctx=chart.ctx, area=chart.chartArea, items=[];
-  // Crecimiento MoM sobre la última barra de cada serie de órdenes
+  // Crecimiento MoM sobre la última barra de órdenes (color por país, pegado al eje, sin solaparse)
+  var gi=[];
   chart.data.datasets.forEach(function(ds,di){ if(ds.type!=='bar'||!ds._growth)return;
     var meta=chart.getDatasetMeta(di); if(!meta||meta.hidden)return;
     var li=-1; for(var j=ds.data.length-1;j>=0;j--){ if(ds.data[j]!=null){li=j;break;} }
     if(li<1)return; var prev=ds.data[li-1], cur=ds.data[li]; if(prev==null||prev===0)return;
     var pel=meta.data[li]; if(!pel)return; var g=100*(cur-prev)/prev;
-    var txt=(g>=0?'+':'-')+Math.abs(g).toFixed(0)+'%';
+    gi.push({x:pel.x, color:ds.borderColor, text:(g>=0?'+':'-')+Math.abs(g).toFixed(0)+'%'}); });
+  if(gi.length){
     ctx.save(); ctx.font='700 9px Poppins, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-    var w=ctx.measureText(txt).width, ty=area.bottom-2;
-    ctx.fillStyle='rgba(255,255,255,.85)'; _rr(ctx, pel.x-w/2-2, ty-12, w+4, 12, 2); ctx.fill();
-    ctx.fillStyle='#141e57'; ctx.fillText(txt, pel.x, ty); ctx.restore();
-  });
+    gi.forEach(function(it){ it.w=ctx.measureText(it.text).width; });
+    gi.sort(function(a,b){return a.x-b.x;});
+    var pad=3;
+    for(var i=1;i<gi.length;i++){ var minx=gi[i-1].x+gi[i-1].w/2+pad+gi[i].w/2; if(gi[i].x<minx) gi[i].x=minx; }
+    var over=(gi[gi.length-1].x+gi[gi.length-1].w/2+1)-area.right; if(over>0){ for(i=0;i<gi.length;i++) gi[i].x-=over; }
+    var ty=area.bottom-2;
+    gi.forEach(function(it){ ctx.fillStyle='rgba(255,255,255,.88)'; _rr(ctx, it.x-it.w/2-2, ty-12, it.w+4, 12, 2); ctx.fill(); ctx.fillStyle=it.color; ctx.fillText(it.text, it.x, ty); });
+    ctx.restore();
+  }
   chart.data.datasets.forEach(function(ds,di){ if(ds.noLabel||ds.type==='bar')return;
     var meta=chart.getDatasetMeta(di); if(!meta||meta.hidden)return;
     var li=-1; for(var i=ds.data.length-1;i>=0;i--){ if(ds.data[i]!=null){li=i;break;} }
