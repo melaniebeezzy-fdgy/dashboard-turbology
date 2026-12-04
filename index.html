@@ -362,7 +362,7 @@ function delta(el,val,goodDown){ if(val==null)return '–';
 // Normaliza el nombre de marca: quita el sufijo " Turbo" (dato inconsistente: p.ej. "Avocalia" vs "Avocalia Turbo").
 function brNorm(b){return (b==null?'':(''+b)).replace(/\s*turbo\s*$/i,'').trim();}
 // City Manager: agrupa a los ops (cada ops pertenece a un CM).
-var OPS2CM={'juan pablo gomez':'Diego Mejía','sebastian bernal':'Jaime Losada','laura hernandez':'Jaime Losada','leidy pinzon':'Jaime Losada','andres pulgarin':'Juan Antonio Angel','sara sierra':'Juan Antonio Angel','jose rodriguez':'Jose Rodriguez','ulises torres diosa':'Jose Rodriguez',
+var OPS2CM={'juan pablo gomez':'Diego Mejía','sebastian bernal':'Jaime Losada','laura hernandez':'Jaime Losada','leidy pinzon':'Jaime Losada','andres pulgarin':'Juan Antonio Angel','sara sierra':'Juan Antonio Angel','mary banqueth':'Juan Antonio Angel','jose rodriguez':'Jose Rodriguez','ulises torres diosa':'Jose Rodriguez',
   'sergio torres':'Nicolas Gomez','guillermo villalva':'Nicolas Gomez','claudia valdez':'Nicolas Gomez','carlos garcia':'Sara Rivera','selene cabrera':'Sara Rivera'};
 function cmOf(op){ if(op==null) return null; var k=(''+op).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); return OPS2CM[k]||null; }
 // Pareto "Top marcas": conjunto de marcas que acumulan el 80% de la venta (GMV total por tienda = s.g).

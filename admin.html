@@ -163,17 +163,20 @@ function applyCO(H,reportTxt){
   });
   // Agregar tiendas NUEVAS del reporte para cocinas que el build base no incluyó (p.ej. Envigado).
   var NEWKITS=['Envigado','Riomar','Sabaneta'], NEWCITY={'Envigado':'Medellín','Riomar':'Barranquilla','Sabaneta':'Medellín'}, NEWOPS={'Envigado':'Ulises Torres Diosa','Riomar':'Juan Pablo Gómez','Sabaneta':'Jose Rodriguez'};
+  // We Work (Medellín): sus tiendas no dicen la cocina en el nombre, así que se identifican por store_id.
+  var WEWORK_SIDS={'900514117':1,'900514198':1,'900514154':1,'900513484':1,'900514158':1,'900514195':1,'900514068':1,'900514108':1,'900514192':1,'900514162':1};
   var haveSids={}; D.stores.forEach(function(s){haveSids[String(s.sid)]=1;});
   var WL=D.weeks.length, nadd=0;
   Object.keys(pr.rep).forEach(function(sid){
     if(haveSids[sid]) return;
-    var r=pr.rep[sid], sn=(r.sname||'').toLowerCase(), kit=null;
-    for(var ki=0;ki<NEWKITS.length;ki++){ if(sn.indexOf(NEWKITS[ki].toLowerCase())>=0){ kit=NEWKITS[ki]; break; } }
-    if(!kit) return;
+    var r=pr.rep[sid], sn=(r.sname||'').toLowerCase(), kit=null, city=null, op=null;
+    if(WEWORK_SIDS[sid]){ kit='We Work'; city='Medellín'; op='Mary Banqueth'; }
+    else { for(var ki=0;ki<NEWKITS.length;ki++){ if(sn.indexOf(NEWKITS[ki].toLowerCase())>=0){ kit=NEWKITS[ki]; break; } }
+      if(!kit) return; city=NEWCITY[kit]; op=NEWOPS[kit]; }
     var bn=(r.brand||'').replace(/\s*-?\s*turbo\s*$/i,'').trim();
     var fin=new Array(WL).fill(null), rt=new Array(WL).fill(null), gw=new Array(WL).fill(0), ow=new Array(WL).fill(0);
     if(r.cov!=null) fin[wi]=r.cov; if(r.w4!=null) rt[wi]=r.w4;
-    D.stores.push({b:bn,k:kit,c:(NEWCITY[kit]||'—'),sid:sid,cc:(r.cov!=null?r.cov:3000),fin:fin,rt:rt,op:(NEWOPS[kit]||null),g:0,gw:gw,ow:ow});
+    D.stores.push({b:bn,k:kit,c:(city||'—'),sid:sid,cc:(r.cov!=null?r.cov:3000),fin:fin,rt:rt,op:op,g:0,gw:gw,ow:ow});
     nadd++;
   });
   var payload='let D='+JSON.stringify(D);
