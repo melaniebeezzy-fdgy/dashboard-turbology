@@ -1440,7 +1440,7 @@ function fd2HTML(short){
      +'<div class="card fd2c2"><h2># de órdenes por cocina y rango</h2><div class="hint">Volumen de órdenes por cocina (barras horizontales), apilado por rango de cocción.</div><div class="chartbox" id="fd2CountBox" style="height:560px"><canvas id="fd2Count"></canvas></div></div>'
    +'</div>'
    +'<div class="grid" style="margin-bottom:14px">'
-     +'<div class="card"><h2>🚩 RTWT crítico · Marca / Cocina</h2><div class="hint">RTWT (promedio del rango) por marca dentro de cada cocina; responde a cocina/marca/fecha/ciudad/ops. Semáforo: <b style="color:#dc2626">⚑ &gt;6</b>, <b style="color:#f59e0b">⚑ &gt;3</b>, <b style="color:#eab308">⚑ 2–3</b>, <b style="color:#16a34a">⚑ &lt;2</b> min. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t1" class="fd2tbl fd2tight"></table></div></div>'
+     +'<div class="card"><h2>🚩 RTWT crítico · Marca / Cocina</h2><div class="hint">RTWT (promedio del rango) por marca dentro de cada cocina; responde a cocina/marca/fecha/ciudad/ops. Semáforo: <b style="color:#dc2626">⚑ &gt;6</b>, <b style="color:#f59e0b">⚑ &gt;3</b>, <b style="color:#eab308">⚑ 2–3</b>, <b style="color:#16a34a">⚑ &lt;2</b> min. Clic en el encabezado para ordenar; <b>Shift+clic</b> agrega un orden secundario.</div><div class="scroll" style="max-height:440px"><table id="fd2t1" class="fd2tbl fd2tight"></table></div></div>'
      +'<div class="card"><h2>🚩 RTWT crítico · Cocina</h2><div class="hint">RTWT (promedio del rango) agregado por cocina. Semáforo: <b style="color:#dc2626">⚑ &gt;6</b>, <b style="color:#f59e0b">⚑ &gt;3</b>, <b style="color:#eab308">⚑ 2–3</b>, <b style="color:#16a34a">⚑ &lt;2</b> min. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t2" class="fd2tbl fd2tight"></table></div></div>'
    +'</div>'
    +'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📋 Detalle · orden por orden</h2><button class="dlbtn" onclick="fd2csv()">⬇ Descargar CSV</button></div><div class="hint">Una fila por orden Rappi Turbo: fecha, hora de recepción, order id, cocción, RTWT y order time (tiempo total recepción→entrega al cliente). Responde a cocina/marca/fecha/ciudad/ops. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2det" class="fd2tbl fd2tight"></table></div></div>'
@@ -1449,9 +1449,12 @@ function fd2HTML(short){
 
 function fd2sortRows(rows,key,dir){var num=(key==='v'||key==='n'||key==='cocPct'||key==='inf');return rows.slice().sort(function(a,b){var x=a[key],y=b[key];if(num){x=(x==null?-Infinity:x);y=(y==null?-Infinity:y);return (x-y)*dir;}return (''+x).localeCompare(''+y,'es')*dir;});}
 function fd2Hdr(cols,st,fn){return '<thead><tr>'+cols.map(function(c){var ar=st.key===c.k?(st.dir===1?' ↑':' ↓'):'';return '<th class="'+(c.num?'num ':'')+'sortable" style="cursor:pointer;user-select:none;'+(c.center?'text-align:center;':'')+'" onclick="'+fn+'(\''+c.k+'\')">'+c.l+ar+'</th>';}).join('')+'</tr></thead>';}
-function fd2drawT1(){var e1=document.getElementById('fd2t1');if(!e1)return;var st=FDGY2ST.t1sort||(FDGY2ST.t1sort={key:'v',dir:-1});var rows=fd2sortRows(FDGY2ST.t1rows||[],st.key,st.dir);
+function fd2defDir(k){return (k==='v'||k==='n'||k==='inf'||k==='cocPct')?-1:1;}
+function fd2sortRowsMulti(rows,arr){return rows.slice().sort(function(a,b){for(var i=0;i<arr.length;i++){var key=arr[i].key,dir=arr[i].dir,num=(key==='v'||key==='n'||key==='cocPct'||key==='inf'),x=a[key],y=b[key],r;if(num){x=(x==null?-Infinity:x);y=(y==null?-Infinity:y);r=(x-y)*dir;}else{r=(''+x).localeCompare(''+y,'es')*dir;}if(r!==0)return r;}return 0;});}
+function fd2HdrMulti(cols,arr,fn){var pos={};arr.forEach(function(s,i){pos[s.key]={i:i,dir:s.dir};});return '<thead><tr>'+cols.map(function(c){var p=pos[c.k],ar='';if(p){ar=' '+(p.dir===1?'↑':'↓')+(p.i>0?'<sup style="font-size:8px">'+(p.i+1)+'</sup>':'');}return '<th class="'+(c.num?'num ':'')+'sortable" title="Clic: ordenar · Shift+clic: agregar orden secundario" style="cursor:pointer;user-select:none;'+(c.center?'text-align:center;':'')+'" onclick="'+fn+'(\''+c.k+'\',event)">'+c.l+ar+'</th>';}).join('')+'</tr></thead>';}
+function fd2drawT1(){var e1=document.getElementById('fd2t1');if(!e1)return;var arr=FDGY2ST.t1sort;if(!Array.isArray(arr)){arr=FDGY2ST.t1sort=[{key:'v',dir:-1}];}var rows=fd2sortRowsMulti(FDGY2ST.t1rows||[],arr);
   var cols=[{k:'city',l:'Ciudad'},{k:'k',l:'Cocina'},{k:'b',l:'Marca'},{k:'v',l:'RTWT',num:true},{k:'n',l:'Órdenes',num:true},{k:'inf',l:'InFull',num:true}];
-  var h=fd2Hdr(cols,st,'fd2sortT1')+'<tbody>';FDGY2ST._t1=rows;
+  var h=fd2HdrMulti(cols,arr,'fd2sortT1')+'<tbody>';FDGY2ST._t1=rows;
   rows.forEach(function(r,ix){h+='<tr class="fd2clk'+(FDGY2ST._anyFilt?(r.sel?' fd2selrow':' fd2dim'):'')+'" title="Filtrar dashboard por esta marca/cocina" onclick="fd2pickRow(1,'+ix+')"><td>'+fd2esc(r.city||'—')+'</td><td>'+fd2esc(r.k)+'</td><td>'+fd2esc(r.b)+'</td>'+fd2rtCell(r.v,r.vp,1)+'<td class="num">'+(r.n?r.n.toLocaleString('es'):'—')+'</td>'+fd2infCell(r.inf)+'</tr>';});
   h+='</tbody>';e1.innerHTML=rows.length?h:'<tbody><tr><td class="hint" style="padding:14px">Sin datos para el filtro actual.</td></tr></tbody>';}
 function fd2drawT2(){var e2=document.getElementById('fd2t2');if(!e2)return;var st=FDGY2ST.t2sort||(FDGY2ST.t2sort={key:'v',dir:-1});var rows=fd2sortRows(FDGY2ST.t2rows||[],st.key,st.dir);
@@ -1459,7 +1462,10 @@ function fd2drawT2(){var e2=document.getElementById('fd2t2');if(!e2)return;var s
   var h=fd2Hdr(cols,st,'fd2sortT2')+'<tbody>';FDGY2ST._t2=rows;
   rows.forEach(function(r,ix){h+='<tr class="fd2clk'+(FDGY2ST._anyFilt?(r.sel?' fd2selrow':' fd2dim'):'')+'" title="Filtrar dashboard por esta cocina" onclick="fd2pickRow(2,'+ix+')"><td>'+fd2esc(r.city||'—')+'</td><td>'+fd2esc(r.k)+'</td>'+fd2rtCell(r.v,r.vp,1)+'<td class="num">'+(r.n?r.n.toLocaleString('es'):'—')+'</td>'+fd2infCell(r.inf)+'<td style="text-align:center">'+fd2respBar(r.cocPct,r.rtPct)+'</td></tr>';});
   h+='</tbody>';e2.innerHTML=rows.length?h:'<tbody><tr><td class="hint" style="padding:14px">Sin datos para el filtro actual.</td></tr></tbody>';}
-window.fd2sortT1=function(k){var st=FDGY2ST.t1sort||(FDGY2ST.t1sort={key:'v',dir:-1});st.dir=st.key===k?-st.dir:((k==='v'||k==='n')?-1:1);st.key=k;fd2drawT1();};
+window.fd2sortT1=function(k,ev){var arr=FDGY2ST.t1sort;if(!Array.isArray(arr))arr=FDGY2ST.t1sort=[{key:'v',dir:-1}];var dd=fd2defDir(k);
+  if(ev&&ev.shiftKey){var f=null;for(var i=0;i<arr.length;i++){if(arr[i].key===k){f=arr[i];break;}}if(f){f.dir=-f.dir;}else{arr.push({key:k,dir:dd});}}
+  else{if(arr.length===1&&arr[0].key===k){arr[0].dir=-arr[0].dir;}else{FDGY2ST.t1sort=[{key:k,dir:dd}];}}
+  fd2drawT1();};
 window.fd2sortT2=function(k){var st=FDGY2ST.t2sort||(FDGY2ST.t2sort={key:'v',dir:-1});st.dir=st.key===k?-st.dir:((k==='v'||k==='n')?-1:1);st.key=k;fd2drawT2();};
 function fd2Render(cc){
   var short=FD2CC[cc]||cc;
