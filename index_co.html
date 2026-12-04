@@ -1450,9 +1450,9 @@ function fd2HTML(short){
 function fd2sortRows(rows,key,dir){var num=(key==='v'||key==='n'||key==='cocPct'||key==='inf');return rows.slice().sort(function(a,b){var x=a[key],y=b[key];if(num){x=(x==null?-Infinity:x);y=(y==null?-Infinity:y);return (x-y)*dir;}return (''+x).localeCompare(''+y,'es')*dir;});}
 function fd2Hdr(cols,st,fn){return '<thead><tr>'+cols.map(function(c){var ar=st.key===c.k?(st.dir===1?' ↑':' ↓'):'';return '<th class="'+(c.num?'num ':'')+'sortable" style="cursor:pointer;user-select:none;'+(c.center?'text-align:center;':'')+'" onclick="'+fn+'(\''+c.k+'\')">'+c.l+ar+'</th>';}).join('')+'</tr></thead>';}
 function fd2drawT1(){var e1=document.getElementById('fd2t1');if(!e1)return;var st=FDGY2ST.t1sort||(FDGY2ST.t1sort={key:'v',dir:-1});var rows=fd2sortRows(FDGY2ST.t1rows||[],st.key,st.dir);
-  var cols=[{k:'city',l:'Ciudad'},{k:'k',l:'Cocina'},{k:'b',l:'Marca'},{k:'v',l:'RTWT',num:true},{k:'inf',l:'InFull',num:true}];
+  var cols=[{k:'city',l:'Ciudad'},{k:'k',l:'Cocina'},{k:'b',l:'Marca'},{k:'v',l:'RTWT',num:true},{k:'n',l:'Órdenes',num:true},{k:'inf',l:'InFull',num:true}];
   var h=fd2Hdr(cols,st,'fd2sortT1')+'<tbody>';FDGY2ST._t1=rows;
-  rows.forEach(function(r,ix){h+='<tr class="fd2clk'+(FDGY2ST._anyFilt?(r.sel?' fd2selrow':' fd2dim'):'')+'" title="Filtrar dashboard por esta marca/cocina" onclick="fd2pickRow(1,'+ix+')"><td>'+fd2esc(r.city||'—')+'</td><td>'+fd2esc(r.k)+'</td><td>'+fd2esc(r.b)+'</td>'+fd2rtCell(r.v,r.vp,1)+fd2infCell(r.inf)+'</tr>';});
+  rows.forEach(function(r,ix){h+='<tr class="fd2clk'+(FDGY2ST._anyFilt?(r.sel?' fd2selrow':' fd2dim'):'')+'" title="Filtrar dashboard por esta marca/cocina" onclick="fd2pickRow(1,'+ix+')"><td>'+fd2esc(r.city||'—')+'</td><td>'+fd2esc(r.k)+'</td><td>'+fd2esc(r.b)+'</td>'+fd2rtCell(r.v,r.vp,1)+'<td class="num">'+(r.n?r.n.toLocaleString('es'):'—')+'</td>'+fd2infCell(r.inf)+'</tr>';});
   h+='</tbody>';e1.innerHTML=rows.length?h:'<tbody><tr><td class="hint" style="padding:14px">Sin datos para el filtro actual.</td></tr></tbody>';}
 function fd2drawT2(){var e2=document.getElementById('fd2t2');if(!e2)return;var st=FDGY2ST.t2sort||(FDGY2ST.t2sort={key:'v',dir:-1});var rows=fd2sortRows(FDGY2ST.t2rows||[],st.key,st.dir);
   var cols=[{k:'city',l:'Ciudad'},{k:'k',l:'Cocina'},{k:'v',l:'RTWT',num:true},{k:'n',l:'Órdenes',num:true},{k:'inf',l:'InFull',num:true},{k:'cocPct',l:'Responsable demora (🟦cocina/🟩RT)',center:true}];
@@ -1583,7 +1583,7 @@ function fd2Render(cc){
   // Tabla 1: RTWT crítico marca/cocina (warehouse)
   try{
     FDGY2ST.t1rows=Object.keys(byKBall).map(function(kb){var d=byKBall[kb];var p=kb.split('||');var v=fd2avgRt(d);var vp=fd2avgRt(byKBpAll[kb]);var m=meta[fd2dkey(p[0])];
-      return {city:m?m.city:'—',k:p[0],b:fd2title(p[1]),braw:p[1],v:v,vp:vp,inf:(d.n?+(100*(d.n-(d.nq||0))/d.n).toFixed(1):null),sel:((kitAll||!!kitSel[p[0]])&&(brAll||!!brSel[p[1]]))};})
+      return {city:m?m.city:'—',k:p[0],b:fd2title(p[1]),braw:p[1],v:v,vp:vp,n:d.n,inf:(d.n?+(100*(d.n-(d.nq||0))/d.n).toFixed(1):null),sel:((kitAll||!!kitSel[p[0]])&&(brAll||!!brSel[p[1]]))};})
       .filter(function(r){return r.v!=null;});
     fd2drawT1();
   }catch(e){console.error('fd2 t1',e);}
