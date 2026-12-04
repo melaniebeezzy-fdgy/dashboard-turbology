@@ -1444,7 +1444,10 @@ function fd2HTML(short){
      +'<div class="card"><h2>🚩 RTWT crítico · Cocina</h2><div class="hint">RTWT (promedio del rango) agregado por cocina. Semáforo: <b style="color:#dc2626">⚑ &gt;6</b>, <b style="color:#f59e0b">⚑ &gt;3</b>, <b style="color:#eab308">⚑ 2–3</b>, <b style="color:#16a34a">⚑ &lt;2</b> min. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t2" class="fd2tbl fd2tight"></table></div></div>'
    +'</div>'
    +'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📋 Detalle · orden por orden</h2><button class="dlbtn" onclick="fd2csv()">⬇ Descargar CSV</button></div><div class="hint">Una fila por orden Rappi Turbo: fecha, hora de recepción, order id, cocción, RTWT y order time (tiempo total recepción→entrega al cliente). Responde a cocina/marca/fecha/ciudad/ops. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2det" class="fd2tbl fd2tight"></table></div></div>'
-   +'<div class="card" style="margin-bottom:14px"><h2>📈 Tendencia semanal · RTWT y cocción</h2><div class="hint">Promedio por semana (últimas ~12, todas las cocinas del país). Línea verde punteada = objetivo RTWT 2 min.</div><div class="chartbox" style="height:300px"><canvas id="chFdTrend"></canvas></div></div>';
+   +'<div class="fd2row">'
+     +'<div class="card"><h2>📈 Tendencia semanal · RTWT y cocción</h2><div class="hint">Promedio por semana (últimas ~12, todas las cocinas del país). Línea verde punteada = objetivo RTWT 2 min.</div><div class="chartbox" style="height:300px"><canvas id="chFdTrend"></canvas></div></div>'
+     +'<div class="card"><h2>🏷️ RTWT por marca</h2><div class="hint">RTWT (promedio del rango) y órdenes por marca; responde a ciudad/ops. <b>Clic en una marca → detalle por cocina.</b> Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:300px"><table id="fd2tBrand" class="fd2tbl fd2tight"></table></div></div>'
+   +'</div>';
 }
 
 function fd2sortRows(rows,key,dir){var num=(key==='v'||key==='n'||key==='cocPct'||key==='inf');return rows.slice().sort(function(a,b){var x=a[key],y=b[key];if(num){x=(x==null?-Infinity:x);y=(y==null?-Infinity:y);return (x-y)*dir;}return (''+x).localeCompare(''+y,'es')*dir;});}
@@ -1464,6 +1467,20 @@ function fd2drawT2(){var e2=document.getElementById('fd2t2');if(!e2)return;var s
   h+='</tbody>';e2.innerHTML=rows.length?h:'<tbody><tr><td class="hint" style="padding:14px">Sin datos para el filtro actual.</td></tr></tbody>';}
 window.fd2sortT1=function(k){var st=FDGY2ST.t1sort||(FDGY2ST.t1sort={key:'v',dir:-1});st.dir=st.key===k?-st.dir:((k==='v'||k==='n')?-1:1);st.key=k;fd2drawT1();};
 window.fd2sortT2=function(k){var st=FDGY2ST.t2sort||(FDGY2ST.t2sort={key:'v',dir:-1});st.dir=st.key===k?-st.dir:((k==='v'||k==='n')?-1:1);st.key=k;fd2drawT2();};
+window.fd2sortTBrand=function(k){var st=FDGY2ST.tbSort||(FDGY2ST.tbSort={key:'v',dir:-1});st.dir=st.key===k?-st.dir:((k==='v'||k==='n')?-1:1);st.key=k;fd2drawTBrand();};
+function fd2drawTBrand(){var e=document.getElementById('fd2tBrand');if(!e)return;var st=FDGY2ST.tbSort||(FDGY2ST.tbSort={key:'v',dir:-1});var rows=fd2sortRows(FDGY2ST.tBrandRows||[],st.key,st.dir);FDGY2ST._tb=rows;
+  var cols=[{k:'b',l:'Marca'},{k:'v',l:'RTWT',num:true},{k:'n',l:'Órdenes',num:true},{k:'inf',l:'InFull',num:true}];
+  var h=fd2Hdr(cols,st,'fd2sortTBrand')+'<tbody>';
+  rows.forEach(function(r,ix){h+='<tr class="fd2clk" style="cursor:pointer" title="Detalle por cocina" onclick="fd2brandDetail('+ix+')"><td>'+fd2esc(r.b)+'</td>'+fd2rtCell(r.v,null,1)+'<td class="num">'+(r.n?r.n.toLocaleString('es'):'—')+'</td>'+fd2infCell(r.inf)+'</tr>';});
+  h+='</tbody>';e.innerHTML=rows.length?h:'<tbody><tr><td class="hint" style="padding:14px">Sin datos para el filtro actual.</td></tr></tbody>';}
+window.fd2brandDetail=function(ix){var r=(FDGY2ST._tb||[])[ix];if(!r)return;var dets=((FDGY2ST.tBrandDet||{})[r.braw]||[]).slice().sort(function(a,b){return (b.v==null?-Infinity:b.v)-(a.v==null?-Infinity:a.v);});
+  var mt=document.getElementById('mTitle'),ms=document.getElementById('mSum'),tb=document.getElementById('mTable');
+  if(mt)mt.textContent='🏷️ '+r.b+' · RTWT por cocina';
+  if(ms)ms.innerHTML='RTWT promedio y órdenes por cocina para <b>'+fd2esc(r.b)+'</b> en el rango. Total: <b>'+(r.v==null?'—':r.v.toFixed(2)+' min')+'</b> · '+(r.n||0).toLocaleString('es')+' órdenes.';
+  if(tb){var h='<thead><tr><th>Cocina</th><th class="num">RTWT</th><th class="num">Órdenes</th></tr></thead><tbody>';
+    dets.forEach(function(x){h+='<tr><td>'+fd2esc(x.k)+'</td>'+fd2rtCell(x.v,null,1)+'<td class="num">'+(x.n?x.n.toLocaleString('es'):'—')+'</td></tr>';});
+    h+='</tbody>';tb.innerHTML=h;}
+  document.getElementById('modalBg').classList.add('open');};
 function fd2Render(cc){
   var short=FD2CC[cc]||cc;
   var D2=(typeof FDGY2!=='undefined'&&FDGY2[short])?FDGY2[short]:{K:[],B:[],R:[]};
@@ -1590,6 +1607,18 @@ function fd2Render(cc){
       .filter(function(r){return r.v!=null;});
     fd2drawT1();
   }catch(e){console.error('fd2 t1',e);}
+
+  // Tabla: RTWT por marca (agregado por marca) + detalle por cocina (modal)
+  try{
+    var brAgg={}, brDet={};
+    Object.keys(byKBall).forEach(function(kb){var d=byKBall[kb];var p=kb.split('||');var braw=p[1],kk=p[0];
+      var a=brAgg[braw]||(brAgg[braw]={rtsum:0,rtcnt:0,n:0,nq:0});
+      a.rtsum+=(d.rtsum||0);a.rtcnt+=(d.rtcnt||0);a.n+=(d.n||0);a.nq+=(d.nq||0);
+      (brDet[braw]||(brDet[braw]=[])).push({k:kk,v:fd2avgRt(d),n:d.n});});
+    FDGY2ST.tBrandDet=brDet;
+    FDGY2ST.tBrandRows=Object.keys(brAgg).map(function(braw){var a=brAgg[braw];var v=a.rtcnt>0?a.rtsum/a.rtcnt:null;return {b:fd2title(braw),braw:braw,v:v,n:a.n,inf:(a.n?+(100*(a.n-a.nq)/a.n).toFixed(1):null)};}).filter(function(r){return r.v!=null;});
+    fd2drawTBrand();
+  }catch(e){console.error('fd2 tBrand',e);}
 
   // Tabla 2: RTWT crítico cocina (warehouse)
   try{
