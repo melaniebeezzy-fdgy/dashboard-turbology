@@ -1797,7 +1797,7 @@ window.__fdgyRender=function(cc,cid){
 };
 
 // re-render Tiempos al cambiar el filtro de ciudad/ops
-if(typeof update==='function'){var _uf=update; update=function(){_uf.apply(this,arguments); try{var fd=document.getElementById('co-fdgy'); if(fd&&fd.style.display!=='none'&&window.__fdgyRender) window.__fdgyRender(CTRY3[CTRY],'co-fdgy');}catch(e){console.error(e);}};}
+if(typeof update==='function'){var _uf=update; update=function(){_uf.apply(this,arguments); try{var fd=document.getElementById('co-fdgy'); if(fd&&fd.style.display!=='none'&&window.__fdgyRender){ var _sh=(window.FD2CC&&FD2CC[CTRY3[CTRY]])?FD2CC[CTRY3[CTRY]]:CTRY3[CTRY]; if(fd.dataset.built&&fd.dataset.built===_sh&&typeof window.fd2apply==='function'){ window.fd2apply(); } else { window.__fdgyRender(CTRY3[CTRY],'co-fdgy'); } } }catch(e){console.error(e);}};}
 
 // ============ RESUMEN AUTOMÁTICO (qué revisar) · se adapta a los filtros ============
 function resScope(){ var p=[];
