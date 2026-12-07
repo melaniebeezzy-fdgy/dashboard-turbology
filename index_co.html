@@ -1436,8 +1436,8 @@ function fd2HTML(short){
    +filters
    +'<div id="fd2kpis" style="display:grid;grid-template-columns:1.7fr 0.8fr 1.25fr 1.25fr;gap:12px;margin-bottom:14px"></div>'
    +'<div class="fd2row">'
-     +'<div class="card fd2c1"><h2>⏱️ Rango Turbo por cocina & Avg RTWT</h2><div class="hint">Barras apiladas: <b>órdenes</b> por cocina (altura = volumen) segmentadas por rango de cocción; etiquetas = % del rango. Línea: <b>RTWT promedio</b> de la cocina (min) en el rango filtrado.</div><div class="chartbox" style="height:560px"><canvas id="fd2Range"></canvas></div></div>'
-     +'<div class="card fd2c2"><h2># de órdenes por cocina y rango</h2><div class="hint">Volumen de órdenes por cocina (barras horizontales), apilado por rango de cocción.</div><div class="chartbox" id="fd2CountBox" style="height:560px"><canvas id="fd2Count"></canvas></div></div>'
+     +'<div class="card fd2c1"><h2>⏱️ Rango Turbo por cocina & Avg RTWT</h2><div class="hint">Barras apiladas: <b>órdenes</b> por cocina (altura = volumen) segmentadas por rango de cocción; etiquetas = % del rango. Línea: <b>RTWT promedio</b> de la cocina (min) en el rango filtrado.</div><div class="chartbox" style="height:400px"><canvas id="fd2Range"></canvas></div></div>'
+     +'<div class="card fd2c2"><h2># de órdenes por cocina y rango</h2><div class="hint">Volumen de órdenes por cocina (barras horizontales), apilado por rango de cocción.</div><div class="chartbox" id="fd2CountBox" style="height:400px"><canvas id="fd2Count"></canvas></div></div>'
    +'</div>'
    +'<div class="grid" style="margin-bottom:14px">'
      +'<div class="card"><h2>🚩 RTWT crítico · Marca / Cocina</h2><div class="hint">RTWT (promedio del rango) por marca dentro de cada cocina; responde a cocina/marca/fecha/ciudad/ops. Semáforo <b>(clic para filtrar)</b>: <b id="fd2bandR" onclick="fd2bandT1(\'r\')" style="cursor:pointer;color:#dc2626" title="RTWT &gt; 6">⚑ &gt;6</b>, <b id="fd2bandA" onclick="fd2bandT1(\'a\')" style="cursor:pointer;color:#f59e0b" title="RTWT 3–6">⚑ &gt;3</b>, <b id="fd2bandY" onclick="fd2bandT1(\'y\')" style="cursor:pointer;color:#eab308" title="RTWT 2–3">⚑ 2–3</b>, <b id="fd2bandG" onclick="fd2bandT1(\'g\')" style="cursor:pointer;color:#16a34a" title="RTWT &lt; 2">⚑ &lt;2</b> min. <a id="fd2bandAll" onclick="fd2bandT1(FDGY2ST.t1band)" style="cursor:pointer;display:none;color:#64748b;text-decoration:underline">✕ ver todas</a> · Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t1" class="fd2tbl fd2tight"></table></div></div>'
@@ -1584,7 +1584,7 @@ function fd2Render(cc){
   try{
     var top2=cocinas.slice(0,24);
     var labels2=top2.map(function(c){return c.k;});
-    var box=document.getElementById('fd2CountBox');if(box)box.style.height='560px';
+    var box=document.getElementById('fd2CountBox');if(box)box.style.height='400px';
     var tot2=top2.map(function(c){return (c.d.r7+c.d.r79+c.d.r9)||1;});
     var cnts=[top2.map(function(c){return c.d.r7;}),top2.map(function(c){return c.d.r79;}),top2.map(function(c){return c.d.r9;})];
     var pctAt=function(di){return top2.map(function(c,i){return +((cnts[di][i]/tot2[i])*100).toFixed(2);});};
