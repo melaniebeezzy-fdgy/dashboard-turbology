@@ -1439,7 +1439,10 @@ function fd2HTML(short){
      +'<div class="card fd2c1"><h2>⏱️ Rango Turbo por cocina & Avg RTWT</h2><div class="hint">Barras apiladas: <b>órdenes</b> por cocina (altura = volumen) segmentadas por rango de cocción; etiquetas = % del rango. Línea: <b>RTWT promedio</b> de la cocina (min) en el rango filtrado.</div><div class="chartbox" style="height:400px"><canvas id="fd2Range"></canvas></div></div>'
      +'<div class="card fd2c2"><h2># de órdenes por cocina y rango</h2><div class="hint">Volumen de órdenes por cocina (barras horizontales), apilado por rango de cocción.</div><div class="chartbox" id="fd2CountBox" style="height:400px"><canvas id="fd2Count"></canvas></div></div>'
    +'</div>'
-   +'<div class="card" style="margin-bottom:14px"><h2>🔥 RTWT por día y franja horaria</h2><div class="hint">RTWT promedio por <b>día de la semana</b> y <b>hora</b>; el color marca los <b>más golpeados</b> (🟢 ≤2 · 🟡 2–3 · 🟠 3–6 · 🔴 &gt;6 min). Número = RTWT, abajo = # órdenes. Responde a cocina/marca/fecha/ciudad/ops. <b>Clic en una celda → detalle por cocina.</b></div><div id="fd2heat" style="overflow-x:auto"></div></div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'
+     +'<div class="card"><h2>📅 RTWT por día de la semana</h2><div class="hint">RTWT promedio por día (Lun–Dom); color = severidad (🟢 ≤2 · 🟡 2–3 · 🟠 3–6 · 🔴 &gt;6). El más alto/rojo = el <b>día más golpeado</b>. Responde a los filtros. <b>Clic en una barra → detalle por cocina.</b></div><div class="chartbox" style="height:260px"><canvas id="chFdDow"></canvas></div></div>'
+     +'<div class="card"><h2>🕐 RTWT por franja horaria</h2><div class="hint">RTWT promedio por franja (cortes del warehouse: Early Morning &lt;9h … Late Evening ≥22h); color = severidad. La más alta/roja = la <b>franja más golpeada</b>. <b>Clic en una barra → detalle por cocina.</b></div><div class="chartbox" style="height:260px"><canvas id="chFdSlot"></canvas></div></div>'
+   +'</div>'
    +'<div class="grid" style="margin-bottom:14px">'
      +'<div class="card"><h2>🚩 RTWT crítico · Marca / Cocina</h2><div class="hint">RTWT (promedio del rango) por marca dentro de cada cocina; responde a cocina/marca/fecha/ciudad/ops. Semáforo <b>(clic para filtrar)</b>: <b id="fd2bandR" onclick="fd2bandT1(\'r\')" style="cursor:pointer;color:#dc2626" title="RTWT &gt; 6">⚑ &gt;6</b>, <b id="fd2bandA" onclick="fd2bandT1(\'a\')" style="cursor:pointer;color:#f59e0b" title="RTWT 3–6">⚑ &gt;3</b>, <b id="fd2bandY" onclick="fd2bandT1(\'y\')" style="cursor:pointer;color:#eab308" title="RTWT 2–3">⚑ 2–3</b>, <b id="fd2bandG" onclick="fd2bandT1(\'g\')" style="cursor:pointer;color:#16a34a" title="RTWT &lt; 2">⚑ &lt;2</b> min. <a id="fd2bandAll" onclick="fd2bandT1(FDGY2ST.t1band)" style="cursor:pointer;display:none;color:#64748b;text-decoration:underline">✕ ver todas</a> · Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t1" class="fd2tbl fd2tight"></table></div></div>'
      +'<div class="card"><h2>🚩 RTWT crítico · Cocina</h2><div class="hint">RTWT (promedio del rango) agregado por cocina. Semáforo: <b style="color:#dc2626">⚑ &gt;6</b>, <b style="color:#f59e0b">⚑ &gt;3</b>, <b style="color:#eab308">⚑ 2–3</b>, <b style="color:#16a34a">⚑ &lt;2</b> min. Clic en el encabezado para ordenar.</div><div class="scroll" style="max-height:440px"><table id="fd2t2" class="fd2tbl fd2tight"></table></div></div>'
@@ -1648,42 +1651,44 @@ function fd2Render(cc){
     }
     FDGY2ST.detOrders=ords; FDGY2ST.short=short; FDGY2ST.detHasFD=!!(FD&&FD.O&&FD.O.length);
     fd2drawDet();
-    try{ fd2drawHeat(); }catch(e){}
+    try{ fd2drawDaySlot(); }catch(e){}
   }catch(e){console.error('fd2 det',e);}
 }
-// Heatmap RTWT por día de la semana × hora (desde el detalle orden-por-orden filtrado)
-function fd2drawHeat(){
-  var el=document.getElementById('fd2heat'); if(!el)return;
-  var ords=FDGY2ST.detOrders||[];
-  if(!FDGY2ST.detHasFD){ el.innerHTML='<div class="hint" style="padding:10px 2px">Detalle orden-por-orden aún no cargado para este país/periodo.</div>'; return; }
-  if(!ords.length){ el.innerHTML='<div class="hint" style="padding:10px 2px">Sin órdenes para el filtro actual.</div>'; return; }
-  var DOW=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-  var cell={}, hmin=23,hmax=0, any=false;
-  ords.forEach(function(o){ if(o.hr==null||o.day==null)return; var d=new Date(o.day+'T00:00:00'); if(isNaN(d))return; var dw=(d.getDay()+6)%7, hr=o.hr|0; if(hr<0||hr>23)return; any=true; if(hr<hmin)hmin=hr; if(hr>hmax)hmax=hr; var k=dw*100+hr, c=cell[k]||(cell[k]={rs:0,rc:0,n:0}); c.n++; if(o.rt!=null){c.rs+=o.rt;c.rc++;} });
-  if(!any){ el.innerHTML='<div class="hint" style="padding:10px 2px">Sin hora en el detalle.</div>'; return; }
-  var th='<tr><th style="position:sticky;left:0;background:#1e2a5a;color:#fff;z-index:2;padding:3px 6px">Día \\ h</th>';
-  for(var h=hmin;h<=hmax;h++) th+='<th style="background:#1e2a5a;color:#fff;padding:3px 0;min-width:30px">'+h+'</th>';
-  th+='</tr>';
-  var tb='';
-  for(var dw=0;dw<7;dw++){ tb+='<tr><td style="position:sticky;left:0;background:#f1f4f9;font-weight:700;white-space:nowrap;padding:2px 6px">'+DOW[dw]+'</td>';
-    for(var h=hmin;h<=hmax;h++){ var c=cell[dw*100+h];
-      if(!c||!c.rc){ tb+='<td style="background:#fafbfc;color:#d6dde6;text-align:center">·</td>'; continue; }
-      var v=c.rs/c.rc, t=fd2rtTone(v);
-      tb+='<td onclick="fd2heatCell('+dw+','+h+')" title="'+DOW[dw]+' '+h+'h · RTWT '+v.toFixed(2)+' min · '+c.n+' órd · clic: por cocina" style="background:'+t.bg+';text-align:center;padding:2px 3px;border:1px solid #fff;cursor:pointer"><b style="color:'+t.fg+';font-size:10px">'+v.toFixed(1)+'</b><div style="font-size:7.5px;color:'+t.fg+';opacity:.75;line-height:1">'+c.n+'</div></td>';
-    }
-    tb+='</tr>';
-  }
-  el.innerHTML='<table class="hm" style="border-collapse:collapse;font-size:9.5px;width:100%;min-width:'+(60+(hmax-hmin+1)*30)+'px"><thead>'+th+'</thead><tbody>'+tb+'</tbody></table>';
+function fd2slotOf(hr){ if(hr<9)return 0; if(hr<11)return 1; if(hr<15)return 2; if(hr<19)return 3; if(hr<22)return 4; return 5; }
+var FD2SLOT=['Early Morning','Morning','Lunch','Afternoon','Early Evening','Late Evening'];
+var FD2SLOTF=['Early Morning (<9h)','Morning (9-11h)','Lunch (11-15h)','Afternoon (15-19h)','Early Evening (19-22h)','Late Evening (≥22h)'];
+var FD2DOW=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+var FD2DOWF=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+// Dos barras: RTWT por día de la semana y por franja horaria (desde el detalle orden-por-orden filtrado)
+function fd2drawDaySlot(){
+  if(!document.getElementById('chFdDow')&&!document.getElementById('chFdSlot'))return;
+  var ords=(FDGY2ST.detHasFD?(FDGY2ST.detOrders||[]):[]);
+  var dAgg=[],sAgg=[],i; for(i=0;i<7;i++)dAgg[i]={rs:0,rc:0,n:0}; for(i=0;i<6;i++)sAgg[i]={rs:0,rc:0,n:0};
+  ords.forEach(function(o){ if(o.hr==null||o.day==null)return; var d=new Date(o.day+'T00:00:00'); if(isNaN(d))return; var dw=(d.getDay()+6)%7, sl=fd2slotOf(o.hr|0);
+    dAgg[dw].n++; if(o.rt!=null){dAgg[dw].rs+=o.rt;dAgg[dw].rc++;}
+    sAgg[sl].n++; if(o.rt!=null){sAgg[sl].rs+=o.rt;sAgg[sl].rc++;} });
+  var dowRt=dAgg.map(function(a){return a.rc?+(a.rs/a.rc).toFixed(2):null;}), dowN=dAgg.map(function(a){return a.n;});
+  var slRt=sAgg.map(function(a){return a.rc?+(a.rs/a.rc).toFixed(2):null;}), slN=sAgg.map(function(a){return a.n;});
+  var col=function(v){return v==null?'#e2e8f0':fd2flagColor(v);};
+  var mkCfg=function(labels,rt,nArr,onIdx){ return {type:'bar',data:{labels:labels,datasets:[{data:rt,_n:nArr,backgroundColor:rt.map(col),borderRadius:5,maxBarThickness:70,
+      datalabels:{anchor:'end',align:'end',offset:2,color:'#1e2a5a',font:{size:9,weight:'700'},formatter:function(v,ctx){return v==null?'':[v.toFixed(1)+' min', nArr[ctx.dataIndex].toLocaleString('es')+' órd'];}}}]},
+    options:{maintainAspectRatio:false,layout:{padding:{top:18}},onClick:function(e,els){if(els&&els.length)onIdx(els[0].index);},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return 'RTWT '+(c.parsed.y==null?'—':c.parsed.y.toFixed(2)+' min');},afterLabel:function(c){var n=c.dataset._n?c.dataset._n[c.dataIndex]:0;return n.toLocaleString('es')+' órdenes';}}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:30,minRotation:0}},y:{beginAtZero:true,grid:{color:'#eef2f6'},ticks:{font:{size:9}},title:{display:true,text:'RTWT (min)',font:{size:9}}}}}}; };
+  fd2mk('dow','chFdDow',mkCfg(FD2DOW,dowRt,dowN,function(ix){fd2daySlotDetail('dow',ix);}));
+  fd2mk('slot','chFdSlot',mkCfg(FD2SLOT,slRt,slN,function(ix){fd2daySlotDetail('slot',ix);}));
 }
-window.fd2heatCell=function(dw,hr){
-  var DOW=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+window.fd2daySlotDetail=function(kind,idx){
   var byK={};
-  (FDGY2ST.detOrders||[]).forEach(function(o){ if(o.hr==null||o.day==null)return; var d=new Date(o.day+'T00:00:00'); if(isNaN(d))return; if((d.getDay()+6)%7!==dw||((o.hr|0)!==hr))return; var a=byK[o.k]||(byK[o.k]={rs:0,rc:0,n:0}); a.n++; if(o.rt!=null){a.rs+=o.rt;a.rc++;} });
+  (FDGY2ST.detOrders||[]).forEach(function(o){ if(o.hr==null||o.day==null)return; var d=new Date(o.day+'T00:00:00'); if(isNaN(d))return;
+    var match = kind==='dow' ? ((d.getDay()+6)%7===idx) : (fd2slotOf(o.hr|0)===idx);
+    if(!match)return; var a=byK[o.k]||(byK[o.k]={rs:0,rc:0,n:0}); a.n++; if(o.rt!=null){a.rs+=o.rt;a.rc++;} });
   var rows=Object.keys(byK).map(function(k){var a=byK[k];return {k:k,v:a.rc?a.rs/a.rc:null,n:a.n};}).sort(function(a,b){return (b.v==null?-Infinity:b.v)-(a.v==null?-Infinity:a.v);});
-  var totN=0,totRs=0,totRc=0; Object.keys(byK).forEach(function(k){totN+=byK[k].n;totRs+=byK[k].rs;totRc+=byK[k].rc;});
+  var totN=0,totRs=0,totRc=0;Object.keys(byK).forEach(function(k){totN+=byK[k].n;totRs+=byK[k].rs;totRc+=byK[k].rc;});
+  var title = kind==='dow'?FD2DOWF[idx]:FD2SLOTF[idx];
   var mt=document.getElementById('mTitle'),ms=document.getElementById('mSum'),tb=document.getElementById('mTable');
-  if(mt)mt.textContent='🔥 '+DOW[dw]+' · '+hr+':00–'+hr+':59 · RTWT por cocina';
-  if(ms)ms.innerHTML='RTWT promedio y órdenes por cocina en esa franja. Total: <b>'+(totRc?(totRs/totRc).toFixed(2)+' min':'—')+'</b> · '+totN.toLocaleString('es')+' órdenes.';
+  if(mt)mt.textContent='🔥 '+title+' · RTWT por cocina';
+  if(ms)ms.innerHTML='RTWT promedio y órdenes por cocina en '+(kind==='dow'?'ese día':'esa franja')+'. Total: <b>'+(totRc?(totRs/totRc).toFixed(2)+' min':'—')+'</b> · '+totN.toLocaleString('es')+' órdenes.';
   if(tb){var h='<thead><tr><th>Cocina</th><th class="num">RTWT</th><th class="num">Órdenes</th></tr></thead><tbody>';
     rows.forEach(function(x){h+='<tr><td>'+fd2esc(x.k)+'</td>'+fd2rtCell(x.v,null,1)+'<td class="num">'+(x.n?x.n.toLocaleString('es'):'—')+'</td></tr>';});
     h+='</tbody>';tb.innerHTML=h;}
