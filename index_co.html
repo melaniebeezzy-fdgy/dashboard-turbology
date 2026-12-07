@@ -2041,7 +2041,7 @@ window.fd2BatchToggle=function(){
   var T=0,BU=0,BA=0;(d.rows||[]).forEach(function(r){T+=r[1];BU+=r[2]+r[3]+r[4];BA+=r[5]+r[6]+r[7];});
   var mt=document.getElementById('mTitle'), ms=document.getElementById('mSum'), tb=document.getElementById('mTable');
   if(mt)mt.textContent='🛵 Agrupamiento de RT por cocina';
-  if(ms)ms.innerHTML='Órdenes que un mismo repartidor recoge juntas (misma cocina, en ≤15 min). <b>Bundle</b> = recibidas con ≤1 min entre sí; <b>Batching</b> = más de 1 min. Total: Bundle <b>'+(T?100*BU/T:0).toFixed(1)+'%</b> ('+BU.toLocaleString('es')+'), Batching <b>'+(T?100*BA/T:0).toFixed(1)+'%</b> ('+BA.toLocaleString('es')+') de '+T.toLocaleString('es')+' órdenes con RT (~53% del total → piso). Cocinas con ≥20 órdenes.';
+  if(ms)ms.innerHTML='Órdenes que un mismo RT lleva en el <b>mismo viaje</b> (toma la siguiente antes de entregar la anterior — solape de posesión). <b>Bundle</b> = las toma con ≤1 min entre sí; <b>Batching</b> = más de 1 min. Total: Bundle <b>'+(T?100*BU/T:0).toFixed(1)+'%</b> ('+BU.toLocaleString('es')+'), Batching <b>'+(T?100*BA/T:0).toFixed(1)+'%</b> ('+BA.toLocaleString('es')+') de '+T.toLocaleString('es')+' órdenes con RT (~53% del total → piso). Cocinas con ≥20 órdenes.';
   if(tb){
     var h='<thead><tr><th>Cocina</th><th class="num">Órdenes</th><th class="num">Bundle</th><th class="num">Batching</th><th class="num">Agrupado</th></tr></thead><tbody>';
     rows.forEach(function(x){ h+='<tr><td style="font-weight:600;white-space:nowrap">'+x.k+'</td><td class="num">'+x.tot.toLocaleString('es')+'</td><td class="num">'+x.bu.toLocaleString('es')+' · '+x.bup.toFixed(1)+'%</td><td class="num">'+x.ba.toLocaleString('es')+' · '+x.bap.toFixed(1)+'%</td><td class="num">'+x.agp.toFixed(1)+'%</td></tr>'; });
