@@ -1672,9 +1672,9 @@ function fd2drawDaySlot(){
   var col=function(v){return v==null?'#e2e8f0':fd2flagColor(v);};
   var mkCfg=function(labels,rt,nArr,onIdx){ return {type:'bar',data:{labels:labels,datasets:[{data:rt,_n:nArr,backgroundColor:rt.map(col),borderRadius:5,maxBarThickness:70,
       datalabels:{anchor:'end',align:'end',offset:2,color:'#1e2a5a',font:{size:9,weight:'700'},formatter:function(v,ctx){return v==null?'':[v.toFixed(1)+' min', nArr[ctx.dataIndex].toLocaleString('es')+' órd'];}}}]},
-    options:{maintainAspectRatio:false,layout:{padding:{top:18}},onClick:function(e,els){if(els&&els.length)onIdx(els[0].index);},
+    options:{maintainAspectRatio:false,layout:{padding:{top:28}},onClick:function(e,els){if(els&&els.length)onIdx(els[0].index);},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return 'RTWT '+(c.parsed.y==null?'—':c.parsed.y.toFixed(2)+' min');},afterLabel:function(c){var n=c.dataset._n?c.dataset._n[c.dataIndex]:0;return n.toLocaleString('es')+' órdenes';}}}},
-      scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:30,minRotation:0}},y:{beginAtZero:true,grid:{color:'#eef2f6'},ticks:{font:{size:9}},title:{display:true,text:'RTWT (min)',font:{size:9}}}}}}; };
+      scales:{x:{grid:{display:false},ticks:{font:{size:9},maxRotation:30,minRotation:0}},y:{beginAtZero:true,grace:'18%',grid:{color:'#eef2f6'},ticks:{font:{size:9}},title:{display:true,text:'RTWT (min)',font:{size:9}}}}}}; };
   fd2mk('dow','chFdDow',mkCfg(FD2DOW,dowRt,dowN,function(ix){fd2daySlotDetail('dow',ix);}));
   fd2mk('slot','chFdSlot',mkCfg(FD2SLOT,slRt,slN,function(ix){fd2daySlotDetail('slot',ix);}));
 }
