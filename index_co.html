@@ -1655,7 +1655,7 @@ function fd2Render(cc){
   }catch(e){console.error('fd2 det',e);}
 }
 function fd2slotOf(hr){ if(hr<9)return 0; if(hr<11)return 1; if(hr<15)return 2; if(hr<19)return 3; if(hr<22)return 4; return 5; }
-var FD2SLOT=['Early Morning','Morning','Lunch','Afternoon','Early Evening','Late Evening'];
+var FD2SLOT=[['Early Morning','<9h'],['Morning','9-11h'],['Lunch','11-15h'],['Afternoon','15-19h'],['Early Evening','19-22h'],['Late Evening','≥22h']];
 var FD2SLOTF=['Early Morning (<9h)','Morning (9-11h)','Lunch (11-15h)','Afternoon (15-19h)','Early Evening (19-22h)','Late Evening (≥22h)'];
 var FD2DOW=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 var FD2DOWF=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
